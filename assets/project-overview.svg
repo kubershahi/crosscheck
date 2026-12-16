@@ -28,8 +28,8 @@
   <rect width="1600" height="1000" fill="#FAF7F2"/>
 
   <!-- Header -->
-  <text x="40" y="60" class="title">Crosscheck</text>
-  <text x="252" y="60" class="subtitle">Earnings-call claims checked against the same quarter&#8217;s SEC filing, with retrieval and NLI scored separately</text>
+  <text x="40" y="60" class="title">CrossCheck</text>
+  <text x="262" y="60" class="subtitle">Earnings-call claims checked against the same quarter&#8217;s SEC filing, with retrieval and NLI scored separately</text>
 
   <!-- 1 Offline -->
   <rect x="20" y="96" width="1560" height="182" rx="14" class="band"/>

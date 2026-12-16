@@ -1,4 +1,4 @@
-# Crosscheck
+# CrossCheck
 
 ![Python](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-green)
@@ -12,7 +12,7 @@
 
 Cross-document RAG that checks earnings-call claims against the same company-quarter’s SEC filing.
 
-Executives describe results on a call; the 10-Q or 10-K states them in audited tables. Crosscheck retrieves filing passages for each claim and classifies the pair as **Consistent**, **Contradictory**, or **Unverifiable**, with citations, confidence, and reasoning. Retrieval and the NLI label are scored separately on a 160-claim golden set.
+Executives describe results on a call; the 10-Q or 10-K states them in audited tables. CrossCheck retrieves filing passages for each claim and classifies the pair as **Consistent**, **Contradictory**, or **Unverifiable**, with citations, confidence, and reasoning. Retrieval and the NLI label are scored separately on a 160-claim golden set.
 
 ## Overview
 
@@ -25,7 +25,7 @@ Q1–Q3 claims search that quarter’s 10-Q. Q4 claims use two stacks: the FY 10
 
 Evaluated on FY2025 Q1–Q4 for AAPL, AMZN, GOOGL, META, and NVDA.
 
-![Crosscheck overview: corpus build, per-claim hybrid retrieval and Gemini NLI on an AAPL Mac revenue claim, and golden eval metrics](assets/project-overview.png)
+![CrossCheck overview: corpus build, per-claim hybrid retrieval and Gemini NLI on an AAPL Mac revenue claim, and golden eval metrics](assets/project-overview.png)
 
 ## Project structure
 
@@ -99,7 +99,7 @@ cp .env.example .env
 Required in `.env`:
 
 ```bash
-SEC_USER_AGENT="Crosscheck Your Name you@domain.com"
+SEC_USER_AGENT="CrossCheck Your Name you@domain.com"
 GOOGLE_API_KEY=...
 QDRANT_ENDPOINT=...
 QDRANT_API_KEY=...
