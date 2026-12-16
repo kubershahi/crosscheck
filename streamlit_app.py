@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Crosscheck Streamlit demo — golden eval reports + architecture overview.
+"""CrossCheck Streamlit demo — golden eval reports + architecture overview.
 
 Run locally::
 
@@ -236,7 +236,7 @@ def _render_about_tab() -> None:
     st.subheader("Architecture")
     st.markdown(
         """
-Crosscheck verifies earnings-call claims against same-period SEC filings:
+CrossCheck verifies earnings-call claims against same-period SEC filings:
 
 1. **Ingest** — 10-Q / 10-K HTML from EDGAR; earnings-call transcripts.
 2. **Chunk + index** — table-aware chunks; Qdrant hybrid (BGE-M3 dense + BM25 + RRF).
@@ -274,8 +274,8 @@ python scripts/run_nli.py --reranker pinecone --nli-model gemini""",
 
 
 def main() -> None:
-    st.set_page_config(page_title="Crosscheck", page_icon="⌕", layout="wide")
-    st.title("Crosscheck")
+    st.set_page_config(page_title="CrossCheck", page_icon="⌕", layout="wide")
+    st.title("CrossCheck")
     st.caption("Earnings-call claims verified against SEC filings.")
 
     tab_demo, tab_about = st.tabs(["Demo", "About"])
