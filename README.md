@@ -14,6 +14,8 @@ Cross-document RAG that checks earnings-call claims against the same company-qua
 
 Executives describe results on a call; the 10-Q or 10-K states them in audited tables. CrossCheck retrieves filing passages for each claim and classifies the pair as **Consistent**, **Contradictory**, or **Unverifiable**, with citations, confidence, and reasoning. Retrieval and the NLI label are scored separately on a 160-claim golden set.
 
+**Result:** on a 160-claim golden set, 91.9% NLI label accuracy (147/160) and 95.8% retrieval recall on Consistent and Contradictory claims (115/120).
+
 ## Overview
 
 ```text
