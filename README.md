@@ -12,9 +12,9 @@
 
 Cross-document RAG that checks earnings-call claims against the same company-quarter’s SEC filing.
 
-Executives describe results on a call; the 10-Q or 10-K states them in audited tables. CrossCheck retrieves filing passages for each claim and classifies the pair as **Consistent**, **Contradictory**, or **Unverifiable**, with citations, confidence, and reasoning. Retrieval and the NLI label are scored separately on a 160-claim golden set.
+Executives describe results on a call; the 10-Q or 10-K states them in audited tables. CrossCheck retrieves filing passages for each claim and classifies the pair as **Consistent**, **Contradictory**, or **Unverifiable**, with citations, confidence, and reasoning. The label is scored on a 160-claim golden set; a direct retrieval metric is in progress.
 
-**Result:** on a 160-claim golden set, 91.9% NLI label accuracy (147/160) and 95.8% retrieval recall on Consistent and Contradictory claims (115/120).
+**Result:** on a 160-claim golden set, 91.9% NLI label accuracy (147/160): 89.2% on Consistent and Contradictory claims (107/120) and 100% on Unverifiable (40/40).
 
 ## Overview
 
@@ -80,10 +80,10 @@ Shared flags on the retrieve + NLI scripts: `--reranker {pinecone,mps}` and `--n
 
 ## Evaluation metrics
 
-- **Recall@k** — on Consistent and Contradictory claims, a hit when more than half of the truth tokens appear in the NLI reasoning. Truth tokens are dollar and percent figures from the ground-truth reference (section numbers such as “Item 2” are ignored) plus keywords from the claim. Unverifiable claims are excluded.
+- **Evidence-in-reasoning (proxy for recall)** — on Consistent and Contradictory claims, a hit when more than half of the truth tokens appear in the NLI reasoning. Truth tokens are dollar and percent figures from the ground-truth reference (section numbers such as “Item 2” are ignored) plus keywords from the claim. Unverifiable claims are excluded. It checks the reasoning, not the retrieved passages, so it is loose: the claim text alone passes 116 of 120. It is kept for the record, not as a retrieval score.
 - **NLI accuracy (C/X)** — predicted label matches the golden label on Consistent and Contradictory claims.
 - **NLI accuracy (all)** — same, including Unverifiable.
-- **Buckets** — `both_ok`, `nli_hallucination` (retrieval hit, NLI wrong), `lucky_nli`, `both_fail`.
+- **Buckets** — `both_ok`, `nli_hallucination` (proxy hit, NLI wrong), `lucky_nli`, `both_fail`. They inherit the proxy's looseness.
 
 `matched_passage_indices` records which retrieved passages the reasoning cites (`Passage N`, plus the model’s chosen index on a live run).
 
@@ -145,22 +145,21 @@ The Demo tab reads `data/reports/golden/` and `data/runs/golden/`. About describ
 ## Key findings
 
 1. **NLI is strong on this set.** 91.9% label accuracy overall (147/160), 89.2% on Consistent and Contradictory claims (107/120), and 100% on Unverifiable (40/40).
-2. **Retrieval and NLI have to be scored apart.** A passage-token rule that required every extracted number, including “Item 2”, reported 40.8% recall while NLI was already ~92% correct. The gap was the scorer, not the retriever.
-3. **The canonical recall rule agrees with the model’s evidence.** A hit is >50% of reference figures plus claim keywords found in the NLI reasoning, which already cites the passages it used. Recall@k is 95.8% (115/120).
-4. **Most errors are NLI, not retrieval.** Of 120 Consistent/Contradictory claims, 104 are both correct, 11 retrieved the evidence but mislabeled it, 3 were labeled correctly without a retrieval hit, and 2 failed both.
+2. **Retrieval isn't measured yet.** A first passage-token rule that required every extracted number, including “Item 2”, was too strict (40.8%). The current rule looks for the figures in the NLI reasoning instead of the retrieved passages and is too loose: the claim text alone passes 116 of 120. Scoring retrieval needs hand-marked evidence passages per claim; that is in progress.
+3. **Most of the 13 label errors come from three places.** Q4 claims need the full year minus nine months across two filings (5 of the 6 Consistent claims wrongly called Unverifiable). Two Amazon claims lost “excluding foreign exchange” in extraction, so the golden label was wrong, not the judge. Others are arithmetic: an altered total whose parts were right got through, and $30B passed for $31.4B.
 
 ## Golden eval results
 
-Run `eval_20260827_074408`. Live retrieve + Gemini NLI on 160 FY2025 claims (5 companies × 4 quarters × 8: 4 Consistent, 2 Contradictory, 2 Unverifiable). Reranker: Pinecone `bge-reranker-v2-m3`. Metrics recomputed with the canonical retrieval rule.
+Run `eval_20260827_074408`. Live retrieve + Gemini NLI on 160 FY2025 claims (5 companies × 4 quarters × 8: 4 Consistent, 2 Contradictory, 2 Unverifiable). Reranker: Pinecone `bge-reranker-v2-m3`. Proxy figures use the evidence-in-reasoning rule above.
 
-| Metric             | Result              |
-| ------------------ | ------------------- |
-| Recall@k (C/X)     | **95.8%** (115/120) |
-| NLI accuracy (C/X) | **89.2%** (107/120) |
-| NLI accuracy (all) | **91.9%** (147/160) |
-| Unverifiable NLI   | **100%** (40/40)    |
+| Metric                            | Result              |
+| --------------------------------- | ------------------- |
+| NLI accuracy (all)                | **91.9%** (147/160) |
+| NLI accuracy (C/X)                | **89.2%** (107/120) |
+| Unverifiable NLI                  | **100%** (40/40)    |
+| Evidence-in-reasoning proxy (C/X) | 95.8% (115/120)     |
 
-### Retrieval × NLI (C/X only)
+### Proxy × NLI (C/X only)
 
 | Bucket            | Count |
 | ----------------- | ----: |
